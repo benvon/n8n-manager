@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: n8n-manager
+  namespace: argocd
+spec:
+  description: n8n secure platform project
+  sourceRepos:
+    - https://github.com/benvon/n8n-manager.git
+  destinations:
+    - namespace: n8n-system
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'
+  namespaceResourceWhitelist:
+    - group: '*'
+      kind: '*'

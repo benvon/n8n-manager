@@ -1,0 +1,39 @@
+name: Promote Staging To Production
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Promote versions
+        run: python scripts/promote_versions.py
+
+      - name: Create promotion PR
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: codex/promote-production
+          title: "chore: promote staging versions to production"
+          commit-message: "chore: promote staging versions to production"
+          body: |
+            This PR promotes production pins to currently staged versions.
+
+            - Updates `platform-config/versions.yaml`
+            - Updates production operator pin
+            - Appends promotion history for rollback traceability
+          labels: |
+            production-promotion
+            release

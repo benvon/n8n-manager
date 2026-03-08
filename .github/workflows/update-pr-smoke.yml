@@ -1,0 +1,64 @@
+name: Staging Upgrade Smoke
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, ready_for_review]
+    paths:
+      - 'k8s/**'
+      - 'platform-config/versions.yaml'
+      - 'tests/smoke/**'
+      - '.github/workflows/update-pr-smoke.yml'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  smoke:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: v1.30.2
+
+      - name: Render staging overlay
+        run: kubectl kustomize k8s/overlays/staging > staging-rendered.yaml
+
+      - name: Configure kubeconfig
+        env:
+          STAGING_KUBECONFIG_B64: ${{ secrets.STAGING_KUBECONFIG_B64 }}
+        run: |
+          if [ -z "${STAGING_KUBECONFIG_B64}" ]; then
+            echo "STAGING_KUBECONFIG_B64 secret is required." >&2
+            exit 1
+          fi
+          mkdir -p "$HOME/.kube"
+          echo "$STAGING_KUBECONFIG_B64" | base64 --decode > "$HOME/.kube/config"
+
+      - name: Apply staging manifests
+        run: kubectl apply -k k8s/overlays/staging
+
+      - name: Wait for deployment
+        run: kubectl -n n8n-system rollout status deploy/n8n --timeout=5m
+
+      - name: Run smoke tests
+        run: tests/smoke/smoke.sh
+
+      - name: Post summary
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const status = '${{ job.status }}';
+            const body = `Staging smoke workflow finished with status: **${status}**.`;
+            github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });

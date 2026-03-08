@@ -1,2 +1,55 @@
 # n8n-manager
-Orchestration to help you keep your n8n installation up-to-date and secure.
+
+GitOps orchestration for secure, private, and sustainable n8n operations on Kubernetes.
+
+## What this repository provides
+
+- Argo CD app-of-apps structure with `staging` and `production` overlays.
+- Phase 1 deployment using upstream [`jakub-k-slys/n8n-operator`](https://github.com/jakub-k-slys/n8n-operator).
+- Security baseline manifests (namespace hardening, network policies, disruption budget).
+- CI policy validation for rendered manifests and plaintext-secret prevention.
+- Release/advisory monitoring and CVE scanning workflows with Slack notifications.
+- Renovate configuration for automated upgrade PR creation (manual merge policy).
+- Phase 2 fork plan scaffolding for operator enhancements.
+
+## Repository layout
+
+- `platform-config/`: Platform contract (`values.yaml`) and pinned component versions.
+- `argocd/`: Argo CD project + app-of-apps applications.
+- `k8s/base`: Shared Kubernetes resources.
+- `k8s/overlays/{staging,production}`: Environment overlays.
+- `scripts/`: Validation, release monitoring, CVE scan, and utility scripts.
+- `.github/workflows/`: CI/CD and monitoring automation.
+- `tests/smoke/`: Cluster smoke tests used by upgrade PR workflows.
+- `docs/`: Architecture, runbooks, and Phase 2 operator fork spec.
+
+## Quick start
+
+1. Review and update [`platform-config/values.yaml`](/Users/benvon/code/n8n-manager/platform-config/values.yaml).
+2. Set cluster-specific values in overlays:
+- [`k8s/overlays/staging/n8n-patch.yaml`](/Users/benvon/code/n8n-manager/k8s/overlays/staging/n8n-patch.yaml)
+- [`k8s/overlays/production/n8n-patch.yaml`](/Users/benvon/code/n8n-manager/k8s/overlays/production/n8n-patch.yaml)
+3. Bootstrap Argo CD root app:
+```bash
+kubectl apply -f argocd/root-application.yaml
+```
+4. Add required secrets and repository settings described in [`docs/operations.md`](/Users/benvon/code/n8n-manager/docs/operations.md).
+
+## Security model (Phase 1)
+
+- Private-only endpoint posture.
+- Managed PostgreSQL + Redis (external to cluster).
+- Manual Kubernetes secrets with strict no-plaintext checks in Git.
+- Compensating controls for upstream operator limitations documented in [`docs/phase1-limitations.md`](/Users/benvon/code/n8n-manager/docs/phase1-limitations.md).
+
+## Phase 2
+
+A maintained operator fork adds:
+
+- `passwordSecretRef` and secret-based DB auth handling.
+- n8n image/version overrides.
+- env/envFrom/resources support.
+- queue-mode topology (`main` + `worker`).
+- create-or-patch reconciliation.
+
+See [`docs/phase2-operator-fork.md`](/Users/benvon/code/n8n-manager/docs/phase2-operator-fork.md).

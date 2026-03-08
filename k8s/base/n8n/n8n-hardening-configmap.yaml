@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: n8n-hardening
+  namespace: n8n-system
+data:
+  N8N_SECURE_COOKIE: "true"
+  N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
+  N8N_BLOCK_FILE_ACCESS_TO_N8N_FILES: "true"
+  N8N_DIAGNOSTICS_ENABLED: "false"
+  N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+  NODES_EXCLUDE: "n8n-nodes-base.executeCommand"
+  N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"

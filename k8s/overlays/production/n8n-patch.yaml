@@ -1,0 +1,21 @@
+apiVersion: n8n.slys.dev/v1alpha1
+kind: N8n
+metadata:
+  name: n8n
+  namespace: n8n-system
+spec:
+  hostname:
+    enable: true
+    url: n8n.internal.example.com
+  database:
+    postgres:
+      host: REPLACE_PROD_DB_HOST
+      port: 5432
+      database: REPLACE_PROD_DB_NAME
+      user: REPLACE_PROD_DB_USER
+      password: REPLACE_AT_DEPLOY_TIME_DO_NOT_COMMIT
+      ssl: true
+  persistentStorage:
+    enable: true
+    storageClassName: premium-rwo
+    size: 100Gi

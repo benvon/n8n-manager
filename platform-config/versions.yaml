@@ -1,0 +1,7 @@
+operator:
+  staging: "0.73.0"
+  production: "0.73.0"
+
+n8n:
+  staging: "2.11.1"
+  production: "2.10.4"

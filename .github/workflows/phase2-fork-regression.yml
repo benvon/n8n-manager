@@ -1,0 +1,30 @@
+name: Phase2 Operator Fork Regression
+
+on:
+  workflow_dispatch:
+    inputs:
+      fork_ref:
+        description: "Git ref in operator fork"
+        required: false
+        default: "main"
+
+permissions:
+  contents: read
+
+jobs:
+  fork-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+
+      - name: Run fork regression tests
+        env:
+          FORK_REPO_URL: ${{ secrets.OPERATOR_FORK_REPO_URL }}
+          FORK_REF: ${{ github.event.inputs.fork_ref }}
+        run: ./scripts/run_operator_fork_tests.sh

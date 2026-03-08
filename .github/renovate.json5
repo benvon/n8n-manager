@@ -1,0 +1,54 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "enabledManagers": [
+    "regex"
+  ],
+  "timezone": "America/Chicago",
+  "labels": [
+    "dependencies"
+  ],
+  "prCreation": "immediate",
+  "automerge": false,
+  "packageRules": [
+    {
+      "matchPackageNames": ["jakub-k-slys/n8n-operator"],
+      "labels": ["operator", "release"],
+      "commitMessageTopic": "n8n-operator staging version"
+    },
+    {
+      "matchPackageNames": ["n8n-io/n8n"],
+      "labels": ["n8n", "release"],
+      "commitMessageTopic": "n8n staging target"
+    }
+  ],
+  "regexManagers": [
+    {
+      "fileMatch": ["^platform-config/versions\\.yaml$"],
+      "matchStrings": [
+        "operator:\\n(?:.|\\n)*?staging:\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "github-tags",
+      "depNameTemplate": "jakub-k-slys/n8n-operator"
+    },
+    {
+      "fileMatch": ["^platform-config/versions\\.yaml$"],
+      "matchStrings": [
+        "n8n:\\n(?:.|\\n)*?staging:\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "github-tags",
+      "depNameTemplate": "n8n-io/n8n",
+      "extractVersionTemplate": "^n8n@(?<version>.+)$"
+    },
+    {
+      "fileMatch": ["^k8s/overlays/staging/kustomization\\.yaml$"],
+      "matchStrings": [
+        "raw\\.githubusercontent\\.com/jakub-k-slys/n8n-operator/(?<currentValue>[^/]+)/dist/install\\.yaml"
+      ],
+      "datasourceTemplate": "github-tags",
+      "depNameTemplate": "jakub-k-slys/n8n-operator"
+    }
+  ]
+}

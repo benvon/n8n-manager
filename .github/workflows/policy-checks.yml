@@ -1,0 +1,36 @@
+name: Policy Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: v1.30.2
+
+      - name: Validate manifest security policies
+        run: ./scripts/check-manifests.sh
+
+      - name: Validate platform config contract
+        run: python scripts/check-config-contract.py
+
+      - name: Render overlays
+        run: ./scripts/render-manifests.sh .rendered
+
+      - name: Upload rendered manifests
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendered-manifests
+          path: .rendered/

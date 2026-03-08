@@ -1,0 +1,65 @@
+# Internal platform config contract consumed by CI and operators.
+environment:
+  strategy: "staging-production"
+  timezone: "America/Chicago"
+
+exposure:
+  mode: "private-only"
+  ingress:
+    enabled: false
+    className: ""
+    tlsSecretName: ""
+
+operator:
+  repository: "https://github.com/jakub-k-slys/n8n-operator"
+  version:
+    staging: "0.73.0"
+    production: "0.73.0"
+
+n8n:
+  version:
+    # target version policy is tracked here and compared to upstream.
+    # phase 1 uses operator-bundled n8n version.
+    target:
+      staging: "2.11.1"
+      production: "2.10.4"
+  execution:
+    mode: "queue"
+    phase1EffectiveMode: "single" # upgraded in phase 2 fork
+
+alerts:
+  slack:
+    enabled: true
+    channel: "#n8n-ops"
+    webhookSecretName: "n8n-manager-alerts"
+
+database:
+  provider: "managed"
+  tlsRequired: true
+  secretName: "n8n-db-credentials"
+  hostKey: "host"
+  portKey: "port"
+  databaseKey: "database"
+  usernameKey: "username"
+  passwordKey: "password"
+
+redis:
+  provider: "managed"
+  tlsRequired: true
+  secretName: "n8n-redis-credentials"
+  hostKey: "host"
+  portKey: "port"
+  passwordKey: "password"
+
+security:
+  profile: "restricted"
+  requireNetworkPolicies: true
+  blockPublicServiceTypes: true
+  plaintextSecretsForbidden: true
+  n8nHardening:
+    N8N_SECURE_COOKIE: "true"
+    N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
+    N8N_BLOCK_FILE_ACCESS_TO_N8N_FILES: "true"
+    N8N_DIAGNOSTICS_ENABLED: "false"
+    N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+    NODES_EXCLUDE: "n8n-nodes-base.executeCommand"

@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-managed-services-egress
+  namespace: n8n-system
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: n8n-operator
+  policyTypes:
+    - Egress
+  egress:
+    # Replace with exact managed PostgreSQL/Redis CIDRs.
+    - to:
+        - ipBlock:
+            cidr: 10.0.0.0/8
+      ports:
+        - protocol: TCP
+          port: 5432
+        - protocol: TCP
+          port: 6379

@@ -1,0 +1,27 @@
+apiVersion: n8n.slys.dev/v1alpha1
+kind: N8n
+metadata:
+  name: n8n
+  namespace: n8n-system
+spec:
+  database:
+    postgres:
+      host: REPLACE_DB_HOST
+      port: 5432
+      database: REPLACE_DB_NAME
+      user: REPLACE_DB_USER
+      # Phase 1 operator limitation: plaintext field in CRD.
+      # Must be replaced at deployment time from manual secret source.
+      password: REPLACE_AT_DEPLOY_TIME_DO_NOT_COMMIT
+      ssl: true
+  hostname:
+    enable: true
+    url: n8n.internal.example.com
+  ingress:
+    enable: false
+  metrics:
+    enable: true
+  persistentStorage:
+    enable: true
+    storageClassName: standard
+    size: 20Gi
