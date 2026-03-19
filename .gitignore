@@ -40,3 +40,5 @@ scripts/__pycache__/
 .mypy_cache/
 .ruff_cache/
 security-scan-report.md
+peer_review_findings.md
+.rendered*/
