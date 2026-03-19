@@ -1,4 +1,4 @@
-name: Staging Upgrade Smoke
+name: Staging Upgrade Render Checks
 
 on:
   pull_request:
@@ -29,25 +29,11 @@ jobs:
       - name: Render staging overlay
         run: kubectl kustomize k8s/overlays/staging > staging-rendered.yaml
 
-      - name: Configure kubeconfig
-        env:
-          STAGING_KUBECONFIG_B64: ${{ secrets.STAGING_KUBECONFIG_B64 }}
-        run: |
-          if [ -z "${STAGING_KUBECONFIG_B64}" ]; then
-            echo "STAGING_KUBECONFIG_B64 secret is required." >&2
-            exit 1
-          fi
-          mkdir -p "$HOME/.kube"
-          echo "$STAGING_KUBECONFIG_B64" | base64 --decode > "$HOME/.kube/config"
-
-      - name: Apply staging manifests
-        run: kubectl apply -k k8s/overlays/staging
-
-      - name: Wait for deployment
-        run: kubectl -n n8n-system rollout status deploy/n8n --timeout=5m
-
-      - name: Run smoke tests
-        run: tests/smoke/smoke.sh
+      - name: Upload staging render
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-rendered
+          path: staging-rendered.yaml
 
       - name: Post summary
         if: always()
@@ -55,7 +41,9 @@ jobs:
         with:
           script: |
             const status = '${{ job.status }}';
-            const body = `Staging smoke workflow finished with status: **${status}**.`;
+            const body = `Staging render checks finished with status: **${status}**.\n\n` +
+              `This workflow intentionally does not access the private cluster.\n` +
+              `Run in-cluster validation via Argo sync and \`RUN_JOB=true ./scripts/check-managed-datastores.sh\`.`;
             github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,

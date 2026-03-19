@@ -9,8 +9,6 @@ spec:
     url: n8n.staging.internal.example.com
   database:
     postgres:
-      host: REPLACE_STAGING_DB_HOST
-      port: 5432
       database: REPLACE_STAGING_DB_NAME
       user: REPLACE_STAGING_DB_USER
       password: REPLACE_AT_DEPLOY_TIME_DO_NOT_COMMIT

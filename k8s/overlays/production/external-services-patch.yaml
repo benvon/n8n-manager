@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-external
+  namespace: n8n-system
+spec:
+  externalName: REPLACE_PROD_POSTGRES_EXTERNAL_HOST
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-external
+  namespace: n8n-system
+spec:
+  externalName: REPLACE_PROD_REDIS_EXTERNAL_HOST
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: 6379
+      protocol: TCP

@@ -5,7 +5,9 @@ resources:
   # renovate: datasource=github-tags depName=jakub-k-slys/n8n-operator
   - https://raw.githubusercontent.com/jakub-k-slys/n8n-operator/0.73.0/dist/install.yaml
 patches:
+  - path: external-services-patch.yaml
   - path: n8n-patch.yaml
+  - path: cloudflared-patch.yaml
   - target:
       kind: Namespace
       name: n8n-system

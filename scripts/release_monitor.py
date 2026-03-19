@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 from typing import Dict, List
 
 from lib_versions import is_newer, normalize_version, read_versions
+from platform_config import get_path, load_platform_config
 
 GITHUB_API = "https://api.github.com"
 
@@ -107,8 +108,11 @@ def main() -> int:
     slack_webhook = os.getenv("SLACK_WEBHOOK_URL", "")
 
     versions = read_versions("platform-config/versions.yaml")
+    config = load_platform_config("platform-config/values.yaml")
     op_staging = versions["operator"]["staging"]
     n8n_staging = versions["n8n"]["staging"]
+    argocd_mode = str(get_path(config, "argocd.mode", "existing"))
+    argocd_pinned = normalize_version(str(get_path(config, "argocd.install.version", "v0.0.0")))
 
     alerts: List[dict] = []
 
@@ -144,7 +148,27 @@ def main() -> int:
             create_issue(repo, title, body, token)
             alerts.append({"title": title, "body": body})
 
-    for advisory_repo in ["n8n-io/n8n", "jakub-k-slys/n8n-operator"]:
+    if argocd_mode == "managed":
+        latest_argocd = fetch_latest_release("argoproj/argo-cd", token)
+        latest_argocd_version = normalize_version(latest_argocd["tag"])
+        if is_newer(latest_argocd_version, argocd_pinned):
+            title = f"[release-alert] argo-cd {latest_argocd_version} available"
+            body = (
+                f"New Argo CD release detected.\n\n"
+                f"- Current pinned version: `{argocd_pinned}`\n"
+                f"- Latest upstream: `{latest_argocd_version}`\n"
+                f"- Release: {latest_argocd['html_url']}\n"
+                f"- Published: {latest_argocd['published_at']}\n"
+            )
+            if repo and token and not issue_exists(repo, title, token):
+                create_issue(repo, title, body, token)
+                alerts.append({"title": title, "body": body})
+
+    advisory_repos = ["n8n-io/n8n", "jakub-k-slys/n8n-operator"]
+    if argocd_mode == "managed":
+        advisory_repos.append("argoproj/argo-cd")
+
+    for advisory_repo in advisory_repos:
         advisory = fetch_latest_advisory(advisory_repo)
         if not advisory:
             continue

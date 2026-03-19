@@ -1,0 +1,54 @@
+# Stable interface contract between orchestration components.
+# Components may evolve independently as long as these interfaces remain compatible.
+apiVersion: n8n-manager/v1alpha1
+kind: InterfaceContract
+
+components:
+  config:
+    owner: platform
+    interfaceVersion: 1
+    exposes:
+      - platform-config/values.yaml
+      - platform-config/versions.yaml
+  gitops:
+    owner: platform
+    interfaceVersion: 1
+    consumes:
+      - platform-config/versions.yaml
+    exposes:
+      - argocd/apps/staging.yaml
+      - argocd/apps/production.yaml
+  runtime:
+    owner: platform
+    interfaceVersion: 1
+    consumes:
+      - platform-config/values.yaml
+      - platform-config/versions.yaml
+    exposes:
+      - k8s/overlays/staging
+      - k8s/overlays/production
+  automation:
+    owner: platform
+    interfaceVersion: 1
+    consumes:
+      - platform-config/values.yaml
+      - platform-config/versions.yaml
+      - argocd/apps/staging.yaml
+      - argocd/apps/production.yaml
+    exposes:
+      - .github/workflows
+      - scripts
+
+boundaries:
+  pythonScripts:
+    allowedInternalModuleImports:
+      - lib_versions
+  argocdPaths:
+    stagingOverlayPath: k8s/overlays/staging
+    productionOverlayPath: k8s/overlays/production
+  versionPins:
+    requiredTrackers:
+      - operator.staging
+      - operator.production
+      - n8n.staging
+      - n8n.production

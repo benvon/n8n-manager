@@ -3,12 +3,47 @@ environment:
   strategy: "staging-production"
   timezone: "America/Chicago"
 
+argocd:
+  mode: "existing"
+  namespace: "argocd"
+  install:
+    method: "official-manifests"
+    version: "v2.14.8"
+  bootstrap:
+    rootApplicationPath: "argocd/root-application.yaml"
+
 exposure:
   mode: "private-only"
   ingress:
     enabled: false
     className: ""
     tlsSecretName: ""
+
+cloudflare:
+  enabled: true
+  accountId: "REPLACE_CLOUDFLARE_ACCOUNT_ID"
+  zoneId: "REPLACE_CLOUDFLARE_ZONE_ID"
+  apiTokenSecretName: "cloudflare-api-token"
+  tunnel:
+    name: "n8n-platform"
+    secretName: "cloudflare-tunnel-token"
+    tokenKey: "token"
+    image:
+      repository: "cloudflare/cloudflared"
+      tag: "2026.3.0"
+  routes:
+    webuiHostname: "n8n.example.com"
+    webhookHostname: "n8n-webhook.example.com"
+    argocdHostname: "argocd.example.com"
+    webuiService: "http://n8n.n8n-system.svc.cluster.local:5678"
+    webhookService: "http://n8n.n8n-system.svc.cluster.local:5678"
+    argocdService: "https://argocd-server.argocd.svc.cluster.local:443"
+  access:
+    enabled: true
+    sessionDuration: "24h"
+    cognito:
+      providerName: "cognito"
+      identityProviderId: "REPLACE_EXISTING_CF_ACCESS_IDP_ID"
 
 operator:
   repository: "https://github.com/jakub-k-slys/n8n-operator"
@@ -37,8 +72,6 @@ database:
   provider: "managed"
   tlsRequired: true
   secretName: "n8n-db-credentials"
-  hostKey: "host"
-  portKey: "port"
   databaseKey: "database"
   usernameKey: "username"
   passwordKey: "password"
@@ -47,9 +80,16 @@ redis:
   provider: "managed"
   tlsRequired: true
   secretName: "n8n-redis-credentials"
-  hostKey: "host"
-  portKey: "port"
+  usernameKey: "username"
   passwordKey: "password"
+
+externalServices:
+  postgres:
+    serviceName: "postgres-external"
+    port: 5432
+  redis:
+    serviceName: "redis-external"
+    port: 6379
 
 security:
   profile: "restricted"

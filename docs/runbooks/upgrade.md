@@ -3,8 +3,9 @@
 ## Staging upgrade
 
 1. Merge Renovate update PR for staging pins.
-2. Confirm `Staging Upgrade Smoke` workflow passed.
-3. Verify release notes and open advisories.
+2. Confirm `Staging Upgrade Render Checks` workflow passed.
+3. Run private-cluster validation (`kubectl apply -k ...`, `RUN_JOB=true ./scripts/check-managed-datastores.sh`, `tests/smoke/smoke.sh`).
+4. Verify release notes and open advisories.
 
 ## Production promotion
 

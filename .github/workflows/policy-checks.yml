@@ -26,6 +26,9 @@ jobs:
       - name: Validate platform config contract
         run: python scripts/check-config-contract.py
 
+      - name: Validate component interface boundaries
+        run: python scripts/check-component-interfaces.py
+
       - name: Render overlays
         run: ./scripts/render-manifests.sh .rendered
 

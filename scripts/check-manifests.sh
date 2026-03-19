@@ -33,6 +33,8 @@ for overlay in staging production; do
   assert_contains "$rendered" "kind: Namespace" "Namespace missing in ${overlay}"
   assert_contains "$rendered" "pod-security.kubernetes.io/enforce: restricted" "Pod Security enforce label missing in ${overlay}"
   assert_contains "$rendered" "name: default-deny" "Default deny network policy missing in ${overlay}"
+  assert_contains "$rendered" "name: postgres-external" "postgres ExternalName service missing in ${overlay}"
+  assert_contains "$rendered" "name: redis-external" "redis ExternalName service missing in ${overlay}"
 
   if grep -qE '^kind: Secret$' <<<"$rendered"; then
     echo "[ERROR] Secret objects are not allowed in git-tracked manifests (${overlay})." >&2

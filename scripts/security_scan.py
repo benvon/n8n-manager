@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Dict, List
 
 from lib_versions import normalize_version, read_versions
+from platform_config import get_path, load_platform_config
 
 
 def fetch_latest_n8n_tag() -> str:
@@ -63,17 +64,21 @@ def post_slack(webhook: str, message: str) -> None:
 
 def main() -> int:
     versions = read_versions("platform-config/versions.yaml")
+    config = load_platform_config("platform-config/values.yaml")
     latest_n8n = fetch_latest_n8n_tag()
+    argocd_mode = str(get_path(config, "argocd.mode", "existing"))
+    argocd_version = str(get_path(config, "argocd.install.version", "v0.0.0"))
 
-    images = sorted(
-        {
-            f"ghcr.io/jakub-k-slys/n8n-operator:{versions['operator']['staging']}",
-            f"ghcr.io/jakub-k-slys/n8n-operator:{versions['operator']['production']}",
-            f"ghcr.io/n8n-io/n8n:{versions['n8n']['staging']}",
-            f"ghcr.io/n8n-io/n8n:{versions['n8n']['production']}",
-            f"ghcr.io/n8n-io/n8n:{latest_n8n}",
-        }
-    )
+    images = {
+        f"ghcr.io/jakub-k-slys/n8n-operator:{versions['operator']['staging']}",
+        f"ghcr.io/jakub-k-slys/n8n-operator:{versions['operator']['production']}",
+        f"ghcr.io/n8n-io/n8n:{versions['n8n']['staging']}",
+        f"ghcr.io/n8n-io/n8n:{versions['n8n']['production']}",
+        f"ghcr.io/n8n-io/n8n:{latest_n8n}",
+    }
+    if argocd_mode == "managed":
+        images.add(f"quay.io/argoproj/argocd:{argocd_version}")
+    images = sorted(images)
 
     critical_threshold = int(os.getenv("CRITICAL_THRESHOLD", "0"))
     high_threshold = int(os.getenv("HIGH_THRESHOLD", "20"))
