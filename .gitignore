@@ -32,6 +32,7 @@ go.work.sum
 # .vscode/
 
 # n8n-manager generated artifacts
+.venv/
 .rendered/
 __pycache__/
 scripts/__pycache__/
@@ -40,5 +41,6 @@ scripts/__pycache__/
 .mypy_cache/
 .ruff_cache/
 security-scan-report.md
+# Internal agent / peer-review notes (not for version control)
 peer_review_findings.md
 .rendered*/

@@ -1,3 +1,5 @@
+# Phase 1: not mounted by the upstream operator; documents target hardening for Phase 2 / fork.
+# See docs/phase1-limitations.md.
 apiVersion: v1
 kind: ConfigMap
 metadata:

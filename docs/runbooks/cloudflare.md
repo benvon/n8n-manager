@@ -2,7 +2,7 @@
 
 ## Objective
 
-Provide secure external entrypoints for n8n WebUI, webhook endpoints, and Argo CD WebUI through Cloudflare Tunnel and Cloudflare Access, backed by AWS Cognito as the IdP.
+Provide secure external entrypoints for n8n WebUI and webhook endpoints through Cloudflare Tunnel and Cloudflare Access, backed by AWS Cognito as the IdP for **human** operators. Argo CD UI exposure is **out of scope** for this repo’s tunnel config.
 
 ## Inputs
 
@@ -12,19 +12,23 @@ Provide secure external entrypoints for n8n WebUI, webhook endpoints, and Argo C
 
 ## Steps
 
-1. Update `cloudflare.routes.webuiHostname`, `cloudflare.routes.webhookHostname`, and `cloudflare.routes.argocdHostname`.
-2. Update `cloudflare.access.cognito.identityProviderId` with the existing Cloudflare Access IdP ID mapped to Cognito.
-3. Ensure the tunnel token secret exists in cluster.
-4. Sync Argo CD application for the environment.
-5. Run `python scripts/reconcile_cloudflare_access.py` (or workflow dispatch).
-6. Validate access flow:
+1. Update `cloudflare.routes.webuiHostname` and `cloudflare.routes.webhookHostname`.
+2. Set `cloudflare.access.webhook.protectWithAccess` (default `false` for typical unauthenticated webhooks; use `true` only with service tokens or compatible policies).
+3. Update `cloudflare.access.cognito.identityProviderId` with the Cloudflare Access IdP ID mapped to Cognito.
+4. Ensure the tunnel token secret exists in cluster.
+5. Sync Argo CD application for **production** (or your target environment).
+6. Run `python scripts/reconcile_cloudflare_access.py` (or workflow dispatch). Install Python deps first: `pip install -r scripts/requirements.txt`.
+7. Validate access flow:
    - Browser to `https://<webui-hostname>` redirects to Cognito login and then grants n8n access.
-   - Browser to `https://<argocd-hostname>` redirects to Cognito login and then grants Argo CD access.
-   - Send webhook test request to `https://<webhook-hostname>/webhook-test/<path>` and verify workflow trigger.
+   - Send webhook test request to `https://<webhook-hostname>/...` and verify behavior (no Cognito redirect when `protectWithAccess` is `false`).
+
+### Optional: Argo CD behind Cloudflare Access
+
+If you expose Argo CD through Cloudflare in your own setup, create Access applications and policies **outside** this repository’s reconcile script, or extend automation locally — this repo no longer manages Argo CD hostnames or Access apps for it.
 
 ## Cognito setup
 
-See [`cognito.md`](/Users/benvon/code/n8n-manager/docs/runbooks/cognito.md).
+See [`cognito.md`](cognito.md).
 
 ## Rollback
 

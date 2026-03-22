@@ -13,8 +13,4 @@ data:
         service: http://n8n.n8n-system.svc.cluster.local:5678
       - hostname: n8n-webhook.staging.example.com
         service: http://n8n.n8n-system.svc.cluster.local:5678
-      - hostname: argocd.staging.example.com
-        service: https://argocd-server.argocd.svc.cluster.local:443
-        originRequest:
-          noTLSVerify: true
       - service: http_status:404

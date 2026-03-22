@@ -23,11 +23,6 @@
       "labels": ["n8n", "release"],
       "commitMessageTopic": "n8n staging target"
     },
-    {
-      "matchPackageNames": ["argoproj/argo-cd"],
-      "labels": ["argocd", "release"],
-      "commitMessageTopic": "argo cd pinned version"
-    }
   ],
   "regexManagers": [
     {
@@ -55,21 +50,5 @@
       "datasourceTemplate": "github-tags",
       "depNameTemplate": "jakub-k-slys/n8n-operator"
     },
-    {
-      "fileMatch": ["^platform-config/values\\.yaml$"],
-      "matchStrings": [
-        "argocd:\\n(?:.|\\n)*?install:\\n(?:.|\\n)*?version:\\s*\"(?<currentValue>[^\"]+)\""
-      ],
-      "datasourceTemplate": "github-releases",
-      "depNameTemplate": "argoproj/argo-cd"
-    },
-    {
-      "fileMatch": ["^argocd/install/kustomization\\.yaml$"],
-      "matchStrings": [
-        "raw\\.githubusercontent\\.com/argoproj/argo-cd/(?<currentValue>[^/]+)/manifests/install\\.yaml"
-      ],
-      "datasourceTemplate": "github-releases",
-      "depNameTemplate": "argoproj/argo-cd"
-    }
   ]
 }

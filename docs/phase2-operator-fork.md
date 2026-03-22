@@ -1,5 +1,7 @@
 # Phase 2 Operator Fork Plan
 
+Today, **Phase 1** deploys the upstream operator via overlay kustomizations and keeps the controller image aligned with `platform-config/versions.yaml`; see `k8s/base/operator/README.md` and [phase1-limitations.md](phase1-limitations.md).
+
 ## Goals
 
 - Add `passwordSecretRef` and deprecate plaintext password path.

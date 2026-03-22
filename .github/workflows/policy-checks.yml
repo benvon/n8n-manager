@@ -15,6 +15,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+
+      - name: Install Python tooling
+        run: pip install -r scripts/requirements.txt
+
       - name: Set up kubectl
         uses: azure/setup-kubectl@v4
         with:
@@ -25,6 +35,19 @@ jobs:
 
       - name: Validate platform config contract
         run: python scripts/check-config-contract.py
+
+      - name: Validate Argo CD manifests match git.source
+        run: python scripts/sync_argocd_git_sources.py --check
+
+      - name: Validate operator deployment image vs versions.yaml
+        run: |
+          python scripts/check_operator_deployment_image.py k8s/overlays/staging
+          python scripts/check_operator_deployment_image.py k8s/overlays/production
+
+      - name: Validate N8n CR fields vs operator CRD
+        run: |
+          python scripts/check_n8n_crd_contract.py k8s/overlays/staging
+          python scripts/check_n8n_crd_contract.py k8s/overlays/production
 
       - name: Validate component interface boundaries
         run: python scripts/check-component-interfaces.py

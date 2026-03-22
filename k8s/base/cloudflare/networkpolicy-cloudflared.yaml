@@ -16,16 +16,6 @@ spec:
         - protocol: TCP
           port: 5678
     - to:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: argocd
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: argocd-server
-      ports:
-        - protocol: TCP
-          port: 443
-    - to:
         - ipBlock:
             cidr: 0.0.0.0/0
       ports:

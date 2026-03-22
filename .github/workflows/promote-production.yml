@@ -17,7 +17,12 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+
+      - name: Install Python tooling
+        run: pip install -r scripts/requirements.txt
 
       - name: Promote versions
         run: python scripts/promote_versions.py
@@ -32,7 +37,7 @@ jobs:
             This PR promotes production pins to currently staged versions.
 
             - Updates `platform-config/versions.yaml`
-            - Updates production operator pin
+            - Updates production operator remote URL and Kustomize `images.newTag` pin
             - Appends promotion history for rollback traceability
           labels: |
             production-promotion

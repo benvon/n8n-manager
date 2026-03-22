@@ -89,17 +89,26 @@ def main() -> int:
 
     webui_host = str(get_path(config, "cloudflare.routes.webuiHostname"))
     webhook_host = str(get_path(config, "cloudflare.routes.webhookHostname"))
-    argocd_host = str(get_path(config, "cloudflare.routes.argocdHostname"))
+    protect_webhooks = bool(get_path(config, "cloudflare.access.webhook.protectWithAccess", False))
 
     webui_app_id = upsert_access_application(account_id, token, "n8n-webui", webui_host, session_duration)
-    webhook_app_id = upsert_access_application(account_id, token, "n8n-webhooks", webhook_host, session_duration)
-    argocd_app_id = upsert_access_application(account_id, token, "argocd-webui", argocd_host, session_duration)
-
     upsert_allow_policy(account_id, token, webui_app_id, "allow-cognito-users", idp_id)
-    upsert_allow_policy(account_id, token, webhook_app_id, "allow-cognito-users", idp_id)
-    upsert_allow_policy(account_id, token, argocd_app_id, "allow-cognito-users", idp_id)
 
-    print(f"Reconciled Cloudflare Access apps for {webui_host}, {webhook_host}, and {argocd_host}.")
+    if protect_webhooks:
+        webhook_app_id = upsert_access_application(
+            account_id, token, "n8n-webhooks", webhook_host, session_duration
+        )
+        upsert_allow_policy(account_id, token, webhook_app_id, "allow-cognito-users", idp_id)
+        print(
+            f"Reconciled Cloudflare Access apps for {webui_host} and {webhook_host} "
+            "(webhook hostname behind Access — ensure callers use service tokens or compatible auth)."
+        )
+    else:
+        print(
+            f"Reconciled Cloudflare Access for web UI only ({webui_host}). "
+            f"Webhook hostname {webhook_host} is not behind Access (tunnel only)."
+        )
+
     return 0
 
 

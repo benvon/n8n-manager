@@ -9,13 +9,23 @@ from lib_versions import read_versions, update_versions_file
 
 def update_operator_overlay(path: str, new_version: str) -> None:
     file_path = Path(path)
-    text = file_path.read_text(encoding="utf-8")
-    updated = []
-    for line in text.splitlines():
+    lines = file_path.read_text(encoding="utf-8").splitlines()
+    updated: list[str] = []
+    pending_operator_image = False
+    for line in lines:
         if "raw.githubusercontent.com/jakub-k-slys/n8n-operator/" in line and "/dist/install.yaml" in line:
             prefix, suffix = line.split("/jakub-k-slys/n8n-operator/", 1)
             _, right = suffix.split("/dist/install.yaml", 1)
             line = f"{prefix}/jakub-k-slys/n8n-operator/{new_version}/dist/install.yaml{right}"
+        stripped = line.strip()
+        if stripped.startswith("name:") and "jakub-k-slys/n8n-operator" in stripped:
+            pending_operator_image = True
+        elif pending_operator_image and stripped.startswith("newTag:"):
+            indent = line[: len(line) - len(line.lstrip())]
+            line = f'{indent}newTag: "{new_version}"'
+            pending_operator_image = False
+        elif stripped.startswith("name:"):
+            pending_operator_image = False
         updated.append(line)
     file_path.write_text("\n".join(updated) + "\n", encoding="utf-8")
 

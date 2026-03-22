@@ -1,15 +1,18 @@
 # Internal platform config contract consumed by CI and operators.
 environment:
-  strategy: "staging-production"
+  # Continuous GitOps targets production overlay only; staging overlay is for render/CI/manual smoke.
+  strategy: "single-cluster-production-gitops"
   timezone: "America/Chicago"
 
+git:
+  source:
+    repoURL: "https://github.com/benvon/n8n-manager.git"
+    targetRevision: main
+
 argocd:
-  mode: "existing"
   namespace: "argocd"
-  install:
-    method: "official-manifests"
-    version: "v2.14.8"
   bootstrap:
+    projectManifestPath: "argocd/projects/n8n-manager-project.yaml"
     rootApplicationPath: "argocd/root-application.yaml"
 
 exposure:
@@ -34,16 +37,18 @@ cloudflare:
   routes:
     webuiHostname: "n8n.example.com"
     webhookHostname: "n8n-webhook.example.com"
-    argocdHostname: "argocd.example.com"
     webuiService: "http://n8n.n8n-system.svc.cluster.local:5678"
     webhookService: "http://n8n.n8n-system.svc.cluster.local:5678"
-    argocdService: "https://argocd-server.argocd.svc.cluster.local:443"
   access:
     enabled: true
     sessionDuration: "24h"
+    # When false, webhook hostname is not placed behind Cloudflare Access (typical for unauthenticated HTTP webhooks).
+    webhook:
+      protectWithAccess: false
     cognito:
       providerName: "cognito"
-      identityProviderId: "REPLACE_EXISTING_CF_ACCESS_IDP_ID"
+      # Replace with your Cloudflare Access identity provider UUID (Access > Authentication).
+      identityProviderId: "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
 
 operator:
   repository: "https://github.com/jakub-k-slys/n8n-operator"
@@ -96,6 +101,7 @@ security:
   requireNetworkPolicies: true
   blockPublicServiceTypes: true
   plaintextSecretsForbidden: true
+  # Target hardening env (Phase 2 / operator fork). Phase 1 operator does not apply envFrom; see docs/phase1-limitations.md.
   n8nHardening:
     N8N_SECURE_COOKIE: "true"
     N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"

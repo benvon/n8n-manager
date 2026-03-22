@@ -2,6 +2,8 @@
 
 This runbook prepares externally managed PostgreSQL and Redis for n8n-manager.
 
+**Overlays:** patch **production** for the long-lived stack that Argo CD syncs by default. Patch **staging** when you use that overlay for CI renders or optional pre-production cluster tests (see [architecture.md](../architecture.md)).
+
 ## PostgreSQL prerequisites
 
 - Version: PostgreSQL 14+

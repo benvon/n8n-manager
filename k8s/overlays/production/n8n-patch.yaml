@@ -4,15 +4,15 @@ metadata:
   name: n8n
   namespace: n8n-system
 spec:
-  hostname:
-    enable: true
-    url: n8n.internal.example.com
+  ingress:
+    enable: false
+    hostname: n8n.internal.example.com
   database:
     postgres:
       database: REPLACE_PROD_DB_NAME
       user: REPLACE_PROD_DB_USER
       password: REPLACE_AT_DEPLOY_TIME_DO_NOT_COMMIT
-      ssl: true
+      sst: true
   persistentStorage:
     enable: true
     storageClassName: premium-rwo

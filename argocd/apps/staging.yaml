@@ -1,3 +1,6 @@
+# Reference only: not part of the default app-of-apps bundle on a single cluster.
+# Use for a separate cluster, ephemeral testing, or future dual-namespace soft multi-tenancy.
+# See docs/architecture.md.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:

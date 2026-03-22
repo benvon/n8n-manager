@@ -1,6 +1,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+# Production is the only continuous GitOps target on a single cluster. Staging overlay remains for
+# render/CI and optional manual or separate-cluster use (see docs/architecture.md).
 resources:
   - ../projects/n8n-manager-project.yaml
-  - staging.yaml
   - production.yaml

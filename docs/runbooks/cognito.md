@@ -1,12 +1,12 @@
 # Cognito Configuration For n8n-manager
 
-This runbook sets up AWS Cognito as the identity provider for Cloudflare Access protecting n8n and Argo CD.
+This runbook sets up AWS Cognito as the identity provider for Cloudflare Access protecting the **n8n Web UI** (and optionally webhooks if you enable `cloudflare.access.webhook.protectWithAccess`).
 
 ## 1. Create Cognito user pool
 
 - Create a user pool for platform admins/operators.
 - Enable the sign-in identifiers you need (email recommended).
-- Create groups for authorization boundaries (for example: `platform-admin`, `n8n-operator`, `argocd-admin`).
+- Create groups for authorization boundaries (for example: `platform-admin`, `n8n-operator`).
 
 Reference: [AWS Cognito user pools](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html).
 
@@ -36,24 +36,21 @@ Reference: [Cloudflare Access identity providers](https://developers.cloudflare.
 
 ## 5. Set n8n-manager config values
 
-Update in [`platform-config/values.yaml`](/Users/benvon/code/n8n-manager/platform-config/values.yaml):
+Update in [`platform-config/values.yaml`](../../platform-config/values.yaml):
 
 - `cloudflare.access.cognito.identityProviderId`
 - `cloudflare.routes.webuiHostname`
 - `cloudflare.routes.webhookHostname`
-- `cloudflare.routes.argocdHostname`
 
 ## 6. Validate end-to-end
 
 1. Run Cloudflare reconciliation:
 
 ```bash
+pip install -r scripts/requirements.txt
 CLOUDFLARE_API_TOKEN='<token>' python scripts/reconcile_cloudflare_access.py
 ```
 
-2. Test browser access for:
-
-- `https://<n8n-webui-host>`
-- `https://<argocd-host>`
+2. Test browser access for `https://<n8n-webui-host>`.
 
 Expected: redirect to Cognito login, then Access policy allow.
