@@ -23,8 +23,9 @@ required_db_keys=(
   "$(cfg database.passwordKey)"
 )
 
+# Password is required; username is optional (password-only Redis is valid — see
+# n8n-datastore-prereq-check Job and docs/runbooks/managed-datastores.md).
 required_redis_keys=(
-  "$(cfg redis.usernameKey)"
   "$(cfg redis.passwordKey)"
 )
 

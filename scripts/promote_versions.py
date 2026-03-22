@@ -18,13 +18,15 @@ def update_operator_overlay(path: str, new_version: str) -> None:
             _, right = suffix.split("/dist/install.yaml", 1)
             line = f"{prefix}/jakub-k-slys/n8n-operator/{new_version}/dist/install.yaml{right}"
         stripped = line.strip()
-        if stripped.startswith("name:") and "jakub-k-slys/n8n-operator" in stripped:
+        # Kustomize images use list items: "  - name: ..." -> stripped "- name: ..."
+        is_image_name_line = stripped.startswith("- name:") or stripped.startswith("name:")
+        if is_image_name_line and "jakub-k-slys/n8n-operator" in stripped:
             pending_operator_image = True
         elif pending_operator_image and stripped.startswith("newTag:"):
             indent = line[: len(line) - len(line.lstrip())]
             line = f'{indent}newTag: "{new_version}"'
             pending_operator_image = False
-        elif stripped.startswith("name:"):
+        elif is_image_name_line:
             pending_operator_image = False
         updated.append(line)
     file_path.write_text("\n".join(updated) + "\n", encoding="utf-8")
